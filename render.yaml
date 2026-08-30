@@ -1,0 +1,33 @@
+services:
+  # ── FastAPI Backend ──
+  - type: web
+    name: aura-backend
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+
+  # ── Next.js Web Dashboard ──
+  - type: web
+    name: aura-web
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: web
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          name: aura-backend
+          type: web
+          property: hostport
+        # NOTE: After first deploy, manually set this to:
+        # https://aura-backend-XXXX.onrender.com/api
